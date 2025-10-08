@@ -81,6 +81,10 @@ Security posture, audits, and best practices:
 | Guide | Description | Topics Covered |
 |-------|-------------|----------------|
 | **[Security Overview](Security-Overview)** | Security posture and completed audits | SQL injection, file uploads, auth, infrastructure security |
+| **[Security Best Practices](Security-Best-Practices)** | Development security guidelines | Input validation, SQL safety, password hashing, CSRF, XSS prevention |
+| **[Authentication & Authorization](Authentication-Authorization)** | How authentication and authorization work | Password auth, OAuth, sessions, RBAC, password reset flows |
+| **[Security Incident Response](Security-Incident-Response)** | Security incident response procedures | Incident classification, response phases, recovery, post-mortems |
+| **[Monitoring & Logs](Monitoring-Logs)** | Production monitoring and log analysis | Container logs, nginx logs, health checks, metrics, alerting |
 
 ---
 
