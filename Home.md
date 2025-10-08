@@ -2,37 +2,87 @@
 
 Welcome to the Brooklyn Aquarium Society's Breeder Awards Program (BAP) management platform documentation.
 
-## 📚 Documentation Sections
+**🌟 New to the project?** Start with [Development Setup](Development-Setup) or [Project Overview](Project-Overview)
 
-### Getting Started
-- [Development Setup](Development-Setup) - Set up your local development environment
-- [Project Overview](Project-Overview) - Architecture and technology stack
-- [Contributing Guide](Contributing-Guide) - How to contribute to the project
+**👥 Platform User?** Check out [Member User Guide](Member-User-Guide) or [Program Rules](Program-Rules)
 
-### User Guides
-- [Member User Guide](Member-User-Guide) - Guide for program members
-- [Admin User Guide](Admin-User-Guide) - Guide for program administrators
-- [Program Rules](Program-Rules) - Official BAP/HAP/CAP rules and requirements
+**⚡ Need quick help?** Jump to [Admin Quick Reference](Admin-Quick-Reference), [Developer Cheat Sheet](Developer-Cheat-Sheet), or [Troubleshooting](Troubleshooting)
 
-### Quick References
-- [Admin Quick Reference](Admin-Quick-Reference) - One-page cheat sheet for admins
-- [Developer Cheat Sheet](Developer-Cheat-Sheet) - Common commands and code patterns
+---
 
-### Technical Documentation
-- [Database Schema](Database-Schema) - Complete database schema with ER diagrams
-- [Migration Guide](Migration-Guide) - Database migration system and workflows
-- [API Documentation](API-Documentation) - REST API endpoints and usage
-- [Image Upload Guide](Image-Upload-Guide) - R2 storage and image processing
-- [Testing Guide](Testing-Guide) - Writing and running tests with Node.js test runner
+## 📚 Documentation Index
 
-### Deployment & Operations
-- [Production Deployment](Production-Deployment) - Deploy to AWS EC2
-- [Infrastructure Guide](Infrastructure-Guide) - AWS resources and configuration
-- [Backup & Recovery](Backup-Recovery) - Data backup and recovery procedures
-- [Troubleshooting](Troubleshooting) - Common issues and solutions
+### 🚀 Getting Started
 
-### Security
-- [Security Overview](Security-Overview) - Security posture and completed audits
+Perfect for newcomers and contributors:
+
+| Guide | Description | Best For |
+|-------|-------------|----------|
+| **[Development Setup](Development-Setup)** | Complete local environment setup with prerequisites, installation, and first steps | New developers |
+| **[Project Overview](Project-Overview)** | Architecture, tech stack, design decisions, and roadmap | Understanding the big picture |
+| **[Contributing Guide](Contributing-Guide)** | Code style, workflow, PR process, and code of conduct | First-time contributors |
+
+---
+
+### 👥 User Guides
+
+Documentation for platform users (members and administrators):
+
+| Guide | Description | Audience |
+|-------|-------------|----------|
+| **[Member User Guide](Member-User-Guide)** | Complete guide: creating account, submitting breeding records, tracking progress, earning levels | Program members |
+| **[Admin User Guide](Admin-User-Guide)** | Admin workflows: approval queues, witness confirmation, member management, specialty awards | Program administrators |
+| **[Program Rules](Program-Rules)** | Official BAP/HAP/CAP rules, point values, level requirements, verification procedures | All users and admins |
+
+---
+
+### ⚡ Quick References
+
+One-page cheat sheets for common tasks:
+
+| Reference | Description | Use Case |
+|-----------|-------------|----------|
+| **[Admin Quick Reference](Admin-Quick-Reference)** | Common admin tasks, point values, approval steps, database queries | Quick lookup while administering |
+| **[Developer Cheat Sheet](Developer-Cheat-Sheet)** | Common commands, code snippets, patterns, and shortcuts | Development workflow reference |
+
+---
+
+### 🔧 Technical Documentation
+
+In-depth technical guides for developers:
+
+| Guide | Description | Topics Covered |
+|-------|-------------|----------------|
+| **[Database Schema](Database-Schema)** | Complete database documentation with ER diagrams | 13 tables, relationships, query patterns, indexes |
+| **[Migration Guide](Migration-Guide)** | Database migration system workflows | Creating migrations, testing, SQLite limitations, templates |
+| **[API Documentation](API-Documentation)** | REST API endpoints reference | Search APIs, rate limiting, response formats, examples |
+| **[Image Upload Guide](Image-Upload-Guide)** | Image upload system architecture | R2 storage, Sharp processing, security, workflows |
+| **[Testing Guide](Testing-Guide)** | Testing with Node.js native test runner | Unit/integration tests, patterns, mocking, assertions |
+
+---
+
+### 🚀 Deployment & Operations
+
+Production deployment, infrastructure, and operational procedures:
+
+| Guide | Description | Topics Covered |
+|-------|-------------|----------------|
+| **[Production Deployment](Production-Deployment)** | Deploy code changes to production | Docker commands, deployment procedures, SSL, rollback |
+| **[Infrastructure Guide](Infrastructure-Guide)** | AWS infrastructure and CDK | EC2, EBS volumes, CDK deployment, resource protection |
+| **[Backup & Recovery](Backup-Recovery)** | Data backup and disaster recovery | Backup strategies, recovery procedures, RTO/RPO |
+| **[Troubleshooting](Troubleshooting)** | Common issues and solutions | Dev, test, deploy, production, images, email issues |
+
+---
+
+### 🔒 Security
+
+Security posture, audits, and best practices:
+
+| Guide | Description | Topics Covered |
+|-------|-------------|----------------|
+| **[Security Overview](Security-Overview)** | Security posture and completed audits | SQL injection, file uploads, auth, infrastructure security |
+
+---
 
 ## 🔗 Quick Links
 
