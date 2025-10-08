@@ -7,27 +7,26 @@ Welcome to the Brooklyn Aquarium Society's Breeder Awards Program (BAP) manageme
 ### Getting Started
 - [Development Setup](Development-Setup) - Set up your local development environment
 - [Project Overview](Project-Overview) - Architecture and technology stack
-- [Contributing Guide](Contributing-Guide) - How to contribute to the project
+
+### User Guides
+- [Member User Guide](Member-User-Guide) - Guide for program members
+- [Admin User Guide](Admin-User-Guide) - Guide for program administrators
+
+### Technical Documentation
+- [Database Schema](Database-Schema) - Complete database schema with ER diagrams
+- [Migration Guide](Migration-Guide) - Database migration system and workflows
+- [API Documentation](API-Documentation) - REST API endpoints and usage
+- [Image Upload Guide](Image-Upload-Guide) - R2 storage and image processing
+- [Testing Guide](Testing-Guide) - Writing and running tests with Node.js test runner
+
+### Deployment & Operations
+- [Production Deployment](Production-Deployment) - Deploy to AWS EC2
+- [Infrastructure Guide](Infrastructure-Guide) - AWS resources and configuration
+- [Backup & Recovery](Backup-Recovery) - Data backup and recovery procedures
+- [Troubleshooting](Troubleshooting) - Common issues and solutions
 
 ### Security
 - [Security Overview](Security-Overview) - Security posture and completed audits
-- [Security Best Practices](Security-Best-Practices) - Development security guidelines
-- [Authentication & Authorization](Authentication-Authorization) - How auth works in the app
-
-### Deployment
-- [Production Deployment](Production-Deployment) - Deploy to AWS EC2
-- [Infrastructure Guide](Infrastructure-Guide) - AWS resources and configuration
-- [Monitoring & Logs](Monitoring-Logs) - How to monitor the production app
-
-### Development Guides
-- [Database Guide](Database-Guide) - SQLite schema, migrations, and patterns
-- [Testing Guide](Testing-Guide) - Writing and running tests
-- [API Reference](API-Reference) - REST API endpoints and usage
-
-### Operations
-- [Troubleshooting](Troubleshooting) - Common issues and solutions
-- [Backup & Recovery](Backup-Recovery) - Data backup procedures
-- [Security Incident Response](Security-Incident-Response) - What to do if something goes wrong
 
 ## 🔗 Quick Links
 
