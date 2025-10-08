@@ -54,6 +54,7 @@ In-depth technical guides for developers:
 | Guide | Description | Topics Covered |
 |-------|-------------|----------------|
 | **[Database Schema](Database-Schema)** | Complete database documentation with ER diagrams | 13 tables, relationships, query patterns, indexes |
+| **[Species Names System](Species-Names-System)** | How the species catalog and synonyms work | Canonical names, name variants, grouping, search, linking submissions |
 | **[Migration Guide](Migration-Guide)** | Database migration system workflows | Creating migrations, testing, SQLite limitations, templates |
 | **[API Documentation](API-Documentation)** | REST API endpoints reference | Search APIs, rate limiting, response formats, examples |
 | **[Image Upload Guide](Image-Upload-Guide)** | Image upload system architecture | R2 storage, Sharp processing, security, workflows |
