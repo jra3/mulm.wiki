@@ -7,10 +7,16 @@ Welcome to the Brooklyn Aquarium Society's Breeder Awards Program (BAP) manageme
 ### Getting Started
 - [Development Setup](Development-Setup) - Set up your local development environment
 - [Project Overview](Project-Overview) - Architecture and technology stack
+- [Contributing Guide](Contributing-Guide) - How to contribute to the project
 
 ### User Guides
 - [Member User Guide](Member-User-Guide) - Guide for program members
 - [Admin User Guide](Admin-User-Guide) - Guide for program administrators
+- [Program Rules](Program-Rules) - Official BAP/HAP/CAP rules and requirements
+
+### Quick References
+- [Admin Quick Reference](Admin-Quick-Reference) - One-page cheat sheet for admins
+- [Developer Cheat Sheet](Developer-Cheat-Sheet) - Common commands and code patterns
 
 ### Technical Documentation
 - [Database Schema](Database-Schema) - Complete database schema with ER diagrams
