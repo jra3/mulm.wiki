@@ -272,16 +272,16 @@ ssh BAP "crontab -e"
 
 # Add these lines:
 # Hourly backups (every 6 hours)
-0 */6 * * * /opt/basny/scripts/backup-database.sh hourly >> /mnt/basny-data/backups/backup.log 2>&1
+0 */6 * * * /opt/basny/scripts/backup-database.sh hourly
 
 # Daily backup at 2 AM EST
-0 2 * * * /opt/basny/scripts/backup-database.sh daily >> /mnt/basny-data/backups/backup.log 2>&1
+0 2 * * * /opt/basny/scripts/backup-database.sh daily
 
 # Weekly backup on Sunday at 3 AM EST
-0 3 * * 0 /opt/basny/scripts/backup-database.sh weekly >> /mnt/basny-data/backups/backup.log 2>&1
+0 3 * * 0 /opt/basny/scripts/backup-database.sh weekly
 
 # Monthly backup on 1st at 4 AM EST
-0 4 1 * * /opt/basny/scripts/backup-database.sh monthly >> /mnt/basny-data/backups/backup.log 2>&1
+0 4 1 * * /opt/basny/scripts/backup-database.sh monthly
 ```
 
 **Verify cron jobs:**
@@ -373,11 +373,12 @@ rsync -avz --delete BAP:/mnt/basny-data/backups/ /your/backup/location/
 ```
 
 **Important Notes:**
-- Backups run as `ec2-user`, ensure directory permissions are correct
+- Backups run as `ec2-user` (not root) - add cron jobs to user's crontab, not root's
+- Scripts automatically log to `/mnt/basny-data/backups/backup.log` - no need to redirect output in cron
 - Email notifications require Node.js and production config with SMTP settings
-- All backup operations log to `/mnt/basny-data/backups/backup.log`
 - Restore script automatically creates pre-restore backup for safety
 - The `--delete` flag in rsync ensures old rotated backups don't persist offsite
+- Ensure `/mnt/basny-data/backups/` directory is writable by `ec2-user`
 
 ### Troubleshooting Automated Backups
 
