@@ -214,12 +214,211 @@ ssh BAP "cd /opt/basny && git log --oneline -1" > ~/backups/mulm/pre-deploy-comm
 
 ## Automated Backups
 
-### Daily Database Backup Script
+### Production Backup System
 
-**Create backup script on production server:**
+**Overview:** Production uses a tiered backup system with automated rotation and integrity verification.
+
+**Backup Scripts:**
+- **`scripts/backup-database.sh`** - Creates backups using SQLite `.backup` command, verifies integrity, rotates old backups
+- **`scripts/restore-database.sh`** - Interactive restore utility with automatic pre-restore safety backup
+- **`scripts/backup-status.sh`** - Shows backup health, disk usage, and recent activity
+
+**Directory Structure:**
+
+```
+/mnt/basny-data/backups/
+├── hourly/       # Last 4 backups (every 6 hours)
+├── daily/        # Last 7 backups (2 AM daily)
+├── weekly/       # Last 4 backups (Sunday 3 AM)
+├── monthly/      # Last 12 backups (1st of month, 4 AM)
+├── pre-restore/  # Automatic pre-restore safety backups
+└── backup.log    # All backup activity logs
+```
+
+**Retention Policy:**
+
+| Type | Frequency | Retention | Schedule |
+|------|-----------|-----------|----------|
+| **Hourly** | Every 6 hours | Last 4 | 0 */6 * * * |
+| **Daily** | Daily at 2 AM EST | Last 7 | 0 2 * * * |
+| **Weekly** | Sunday at 3 AM EST | Last 4 | 0 3 * * 0 |
+| **Monthly** | 1st of month at 4 AM EST | Last 12 | 0 4 1 * * |
+
+### Backup Script Features
+
+**Key Features:**
+- ✅ SQLite-safe backups using `.backup` command (not `cp`)
+- ✅ Immediate integrity verification (`PRAGMA integrity_check`)
+- ✅ Automatic rotation based on retention policy
+- ✅ Email alerts on failures (uses production SMTP config)
+- ✅ Comprehensive logging to `/mnt/basny-data/backups/backup.log`
+- ✅ Pre-restore safety backups (automatic before any restore)
+
+**Storage Estimates:**
+- Current database: ~3.1MB
+- Hourly (4 backups): ~12MB
+- Daily (7 backups): ~22MB
+- Weekly (4 backups): ~12MB
+- Monthly (12 backups): ~37MB
+- **Total**: ~83MB (grows as database size increases)
+
+### Setting Up Cron Jobs
+
+**The backup scripts are already deployed to production. To set up automated backups:**
 
 ```bash
-ssh BAP "sudo tee /opt/basny/scripts/backup-database.sh > /dev/null" <<'EOF'
+# Edit crontab on production server
+ssh BAP "crontab -e"
+
+# Add these lines:
+# Hourly backups (every 6 hours)
+0 */6 * * * /opt/basny/scripts/backup-database.sh hourly >> /mnt/basny-data/backups/backup.log 2>&1
+
+# Daily backup at 2 AM EST
+0 2 * * * /opt/basny/scripts/backup-database.sh daily >> /mnt/basny-data/backups/backup.log 2>&1
+
+# Weekly backup on Sunday at 3 AM EST
+0 3 * * 0 /opt/basny/scripts/backup-database.sh weekly >> /mnt/basny-data/backups/backup.log 2>&1
+
+# Monthly backup on 1st at 4 AM EST
+0 4 1 * * /opt/basny/scripts/backup-database.sh monthly >> /mnt/basny-data/backups/backup.log 2>&1
+```
+
+**Verify cron jobs:**
+
+```bash
+ssh BAP "crontab -l"
+```
+
+**Verify crond is running:**
+
+```bash
+ssh BAP "sudo systemctl status crond"
+```
+
+### Common Backup Operations
+
+**Manual backup:**
+
+```bash
+# Create backup of any type (hourly, daily, weekly, monthly)
+ssh BAP "/opt/basny/scripts/backup-database.sh hourly"
+```
+
+**Check backup status:**
+
+```bash
+# Shows backup health, disk usage, and recent activity
+ssh BAP "/opt/basny/scripts/backup-status.sh"
+```
+
+**List available backups:**
+
+```bash
+ssh BAP "ls -lh /mnt/basny-data/backups/daily/"
+ssh BAP "ls -lh /mnt/basny-data/backups/weekly/"
+```
+
+**Restore from backup (interactive):**
+
+```bash
+# Interactive restore with safety backup
+ssh BAP "/opt/basny/scripts/restore-database.sh"
+```
+
+**Restore specific backup:**
+
+```bash
+ssh BAP "/opt/basny/scripts/restore-database.sh /mnt/basny-data/backups/daily/database_20251010_020000.db"
+```
+
+**View backup logs:**
+
+```bash
+# Tail the backup log
+ssh BAP "tail -f /mnt/basny-data/backups/backup.log"
+
+# Check recent backup activity
+ssh BAP "tail -50 /mnt/basny-data/backups/backup.log"
+```
+
+**Test backup manually:**
+
+```bash
+ssh BAP "/opt/basny/scripts/backup-database.sh hourly"
+```
+
+**Verify backup integrity:**
+
+```bash
+ssh BAP "sqlite3 /mnt/basny-data/backups/hourly/database_TIMESTAMP.db 'PRAGMA integrity_check;'"
+```
+
+**Check disk space:**
+
+```bash
+ssh BAP "du -sh /mnt/basny-data/backups/"
+```
+
+### Offsite Backup (rsync)
+
+**Rsync backups from production to your backup server:**
+
+```bash
+# One-time sync (run from backup server)
+rsync -avz --delete BAP:/mnt/basny-data/backups/ /your/backup/location/
+
+# Automated daily sync (add to crontab on backup server)
+0 5 * * * rsync -avz --delete BAP:/mnt/basny-data/backups/ /your/backup/location/ >> /var/log/basny-rsync.log 2>&1
+```
+
+**Important Notes:**
+- Backups run as `ec2-user`, ensure directory permissions are correct
+- Email notifications require Node.js and production config with SMTP settings
+- All backup operations log to `/mnt/basny-data/backups/backup.log`
+- Restore script automatically creates pre-restore backup for safety
+- The `--delete` flag in rsync ensures old rotated backups don't persist offsite
+
+### Troubleshooting Automated Backups
+
+**Check if cron jobs are installed:**
+
+```bash
+ssh BAP "crontab -l"
+```
+
+**Check if crond service is running:**
+
+```bash
+ssh BAP "sudo systemctl status crond"
+```
+
+**Check recent backup activity:**
+
+```bash
+ssh BAP "tail -50 /mnt/basny-data/backups/backup.log"
+```
+
+**Test backup script manually:**
+
+```bash
+ssh BAP "/opt/basny/scripts/backup-database.sh hourly"
+```
+
+**Check for errors in system log:**
+
+```bash
+ssh BAP "sudo grep -i backup /var/log/messages | tail -20"
+```
+
+### Daily Database Backup Script (Legacy)
+
+**⚠️ Note:** The production backup system uses the enhanced scripts in `/opt/basny/scripts/`. The example below is for reference or custom setups.
+
+**Create basic backup script:**
+
+```bash
+ssh BAP "sudo tee /opt/basny/scripts/backup-database-basic.sh > /dev/null" <<'EOF'
 #!/bin/bash
 
 # Configuration
@@ -250,30 +449,13 @@ ls -lh "$BACKUP_DIR"
 EOF
 
 # Make executable
-ssh BAP "sudo chmod +x /opt/basny/scripts/backup-database.sh"
+ssh BAP "sudo chmod +x /opt/basny/scripts/backup-database-basic.sh"
 ```
 
 **Test script:**
 
 ```bash
-ssh BAP "sudo /opt/basny/scripts/backup-database.sh"
-```
-
-### Cron Job for Automated Backups
-
-**Setup daily backup at 2 AM:**
-
-```bash
-ssh BAP "sudo crontab -e"
-
-# Add this line:
-0 2 * * * /opt/basny/scripts/backup-database.sh >> /var/log/backup.log 2>&1
-```
-
-**Verify cron job:**
-
-```bash
-ssh BAP "sudo crontab -l"
+ssh BAP "sudo /opt/basny/scripts/backup-database-basic.sh"
 ```
 
 ### AWS S3 Upload (Optional Enhancement)
