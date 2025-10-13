@@ -7,6 +7,7 @@ This guide explains how authentication and authorization work in the Mulm platfo
 Mulm uses **cookie-based session authentication** with support for:
 - **Email/Password authentication** (scrypt password hashing)
 - **OAuth 2.0** (Google Sign-In)
+- **Passkeys (WebAuthn)** (passwordless biometric authentication) - See [Passkey Authentication](./Passkey-Authentication)
 - **Password reset** (time-limited tokens)
 
 **Authorization** is role-based with two roles:
@@ -716,6 +717,7 @@ else
 
 ## Related Documentation
 
+- [Passkey Authentication](./Passkey-Authentication) - WebAuthn/Passkey implementation details
 - [Security Best Practices](./Security-Best-Practices) - Development security guidelines
 - [Security Overview](./Security-Overview) - Current security posture
 - [Database Schema](./Database-Schema) - Auth tables structure
