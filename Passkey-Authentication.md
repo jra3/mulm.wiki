@@ -387,7 +387,7 @@ script(type="module").
 }
 ```
 
-**Production:**
+**Production (`/mnt/basny-data/app/config/config.production.json`):**
 
 ```json
 {
@@ -399,9 +399,12 @@ script(type="module").
 }
 ```
 
+**Status:** ✅ Production config updated (October 2025)
+
 **Important:**
 - `rpID` must match domain (no protocol, no port)
 - Dev and production passkeys are separate (different rpID)
+- Production file must have 600 permissions, owned by UID 1001
 
 ---
 
