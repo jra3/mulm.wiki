@@ -18,9 +18,10 @@ The Mulm platform uses **Docker container logs** for application monitoring and 
 1. [Application Logs](#application-logs)
 2. [Nginx Logs](#nginx-logs)
 3. [Health Checks](#health-checks)
-4. [Monitoring Metrics](#monitoring-metrics)
-5. [Log Analysis](#log-analysis)
-6. [Alerting](#alerting)
+4. [Scheduled Tasks](#scheduled-tasks)
+5. [Monitoring Metrics](#monitoring-metrics)
+6. [Log Analysis](#log-analysis)
+7. [Alerting](#alerting)
 
 ---
 
@@ -256,6 +257,155 @@ ssh BAP "sqlite3 /mnt/basny-data/app/database/database.db \"
   UNION ALL
   SELECT 'sessions', COUNT(*) FROM sessions;
 \""
+```
+
+---
+
+## Scheduled Tasks
+
+### Overview
+
+The Mulm application runs automated cleanup tasks to maintain database hygiene by removing expired temporary data. These tasks run in the background without user intervention.
+
+**Implementation:**
+- Located in `src/scheduled/cleanup.ts`
+- Integrated into app startup in `src/index.ts`
+- Uses native Node.js `setTimeout` and `setInterval`
+
+### Schedule
+
+**Immediate execution:**
+- Cleanup runs immediately when the application starts
+- Ensures expired data is removed after any downtime
+
+**Daily execution:**
+- Runs every day at **3:00 AM** server time
+- Scheduled using calculated timeout to next 3 AM
+- Recurring interval of 24 hours
+
+**Typical duration:**
+- Less than 1 second per execution
+- Non-blocking, runs in background
+
+### Data Cleanup
+
+**1. Expired Password Reset Tokens**
+
+Removes expired entries from `auth_codes` table:
+- Password reset tokens expire after 1 hour
+- Cleanup removes tokens where `expires_on < NOW()`
+- Prevents token replay attacks
+
+**2. Expired WebAuthn Challenges**
+
+Removes expired entries from `webauthn_challenges` table:
+- Authentication challenges expire after 5 minutes
+- Cleanup removes challenges where `expires_on < NOW()`
+- Prevents stale challenge accumulation
+
+### Monitoring Cleanup Tasks
+
+**Check cleanup logs:**
+
+```bash
+ssh BAP "sudo docker logs basny-app --since 24h | grep 'cleanup'"
+```
+
+**Expected log messages:**
+
+```
+Starting daily cleanup tasks
+Deleted 3 expired auth codes
+Deleted 12 expired WebAuthn challenges
+Daily cleanup tasks completed successfully
+Next cleanup scheduled for 2025-10-08T03:00:00.000Z
+```
+
+**Check for cleanup errors:**
+
+```bash
+ssh BAP "sudo docker logs basny-app | grep 'Error during daily cleanup'"
+```
+
+**Monitor table sizes:**
+
+```bash
+# Check auth_codes table
+ssh BAP "sqlite3 /mnt/basny-data/app/database/database.db \"
+  SELECT
+    COUNT(*) as total,
+    COUNT(CASE WHEN expires_on < datetime('now') THEN 1 END) as expired
+  FROM auth_codes;
+\""
+
+# Check webauthn_challenges table
+ssh BAP "sqlite3 /mnt/basny-data/app/database/database.db \"
+  SELECT
+    COUNT(*) as total,
+    COUNT(CASE WHEN expires_on < datetime('now') THEN 1 END) as expired
+  FROM webauthn_challenges;
+\""
+```
+
+**Expected behavior:**
+- `expired` count should be 0 after cleanup runs
+- If `expired` count is high (>100), check cleanup logs for errors
+- Tables should remain small (typically <50 rows each)
+
+### Troubleshooting
+
+**Cleanup not running:**
+
+1. Check if cleanup was started:
+   ```bash
+   ssh BAP "sudo docker logs basny-app | grep 'cleanup scheduled'"
+   ```
+
+2. Check for startup errors:
+   ```bash
+   ssh BAP "sudo docker logs basny-app | grep -A 5 'Error during daily cleanup'"
+   ```
+
+3. Restart application if needed:
+   ```bash
+   ssh BAP "cd /opt/basny && sudo docker-compose -f docker-compose.prod.yml restart basny-app"
+   ```
+
+**Expired data accumulating:**
+
+If expired data persists after cleanup should have run:
+
+1. Verify cleanup executed:
+   ```bash
+   ssh BAP "sudo docker logs basny-app --since 24h | grep 'cleanup tasks completed'"
+   ```
+
+2. Check for database errors:
+   ```bash
+   ssh BAP "sudo docker logs basny-app | grep -i 'Failed to delete'"
+   ```
+
+3. Manually verify database integrity:
+   ```bash
+   ssh BAP "sqlite3 /mnt/basny-data/app/database/database.db 'PRAGMA integrity_check;'"
+   ```
+
+### Testing
+
+**Test cleanup functionality:**
+
+Run the cleanup test suite:
+```bash
+npm test -- src/__tests__/cleanup.test.ts
+```
+
+**Manual cleanup execution:**
+
+To manually trigger cleanup (for testing):
+
+```typescript
+import { runDailyCleanup } from './scheduled/cleanup';
+await runDailyCleanup();
 ```
 
 ---
