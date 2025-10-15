@@ -28,6 +28,7 @@ Admins have access to special features for:
 10. [Inviting Members](#inviting-members)
 11. [Specialty Awards](#specialty-awards)
 12. [Level Management](#level-management)
+13. [Species Database Management](#species-database-management)
 
 ---
 
@@ -777,3 +778,48 @@ For technical issues or questions about admin features:
 - **Member Concerns:** Respond directly or forward to appropriate officer
 
 **Admin Access Required:** This guide assumes you have been granted admin privileges by the system administrator. If you cannot access admin features, contact your club's system administrator.
+
+---
+
+## Species Database Management
+
+### Overview
+
+The species database management interface (`/admin/species`) provides tools for maintaining 2,300+ species and 5,000+ name variants.
+
+### Quick Access
+
+From any admin page, visit `/admin/species` to access the full species management interface.
+
+### Key Features
+
+1. **Browse & Search** - Filter by type, class, points, CARES status
+2. **Bulk Point Assignment** - Select multiple species and assign points
+3. **Edit Species** - Update canonical names, points, CARES status
+4. **Manage Name Variants** - Add/delete common and scientific names
+5. **Merge Duplicates** - Combine duplicate species into one
+6. **Empty States** - Helpful guidance when no names exist
+
+### Common Tasks
+
+**Assign Points to Species:**
+- Filter "Without Points" → Check species → "Bulk Edit Points" → Select value → Apply
+
+**Merge Duplicate Species:**
+- Open defunct species → Edit → Danger Zone → "Merge Into Another Species" → Select canonical → Confirm
+
+**Add Name Variant:**
+- Open species → Edit → Name Variants → "+ Add" → Enter name → Saved automatically
+
+**Mark CARES Species:**
+- Open species → Edit → Check "CARES Conservation Species" → Save
+
+### Detailed Documentation
+
+See [Admin Species Management](./Admin-Species-Management) for complete guide covering:
+- All features and workflows
+- Data model and relationships
+- Technical implementation
+- Troubleshooting tips
+
+---
