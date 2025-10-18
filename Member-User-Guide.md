@@ -882,7 +882,7 @@ A: If you haven't submitted yet (still a draft), just edit it. If already submit
 
 **Q: Can I submit the same species multiple times?**
 
-A: Yes! Each successful breeding counts separately. Breed the same species again, earn points again.
+A: You can submit multiple breeding reports for the same species for documentation purposes, but **you only earn points for the first approved submission** of each species. Subsequent breedings of the same species can be documented but won't award additional points.
 
 ### Points and Levels
 
