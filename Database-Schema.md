@@ -285,7 +285,8 @@ stateDiagram-v2
     InReview --> Approved: Admin Approves
     InReview --> ChangesRequested: Admin Requests Changes
     InReview --> Denied: Admin Denies
-    ChangesRequested --> Submitted: Resubmit
+    ChangesRequested --> InReview: Resubmit (preserves witness)
+    WitnessDeclined --> Draft: Returned for more documentation
     Approved --> [*]
     Denied --> [*]
 
@@ -296,6 +297,18 @@ stateDiagram-v2
 
     note right of WitnessConfirmed
         witness_verification_status = 'confirmed'
+        Submission moves to approval queue
+    end note
+
+    note right of WitnessDeclined
+        witness_verification_status = 'declined'
+        User must add documentation and resubmit
+    end note
+
+    note right of ChangesRequested
+        changes_requested_on IS NOT NULL
+        User can edit while preserving witness data
+        Witness confirmation is maintained
     end note
 
     note right of Approved
