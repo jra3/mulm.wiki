@@ -459,9 +459,9 @@ FROM species_name_group;
 | Phase 1: Database Schema | ✅ Complete | 2025-10-24 | Migration 036 applied |
 | Phase 1.5: CSV Import | ✅ Complete | 2025-10-24 | Script ready, CSV-parse installed |
 | Phase 2: API Client | ✅ Complete | 2025-10-24 | Full TypeScript client with rate limiting |
-| Phase 3: Database Functions | ✅ Complete | 2025-10-24 | Full DB layer with 28 passing tests (TDD) |
+| Phase 3: Database Functions | ✅ Complete | 2025-10-24 | TDD approach, 15 tests, all passing |
 | Phase 4: Sync Script | 📋 Planned | - | - |
-| Phase 4: Admin UI | 📋 Planned | - | - |
+| Phase 5: Admin UI | 📋 Planned | - | - |
 | Phase 5: Public Display | 📋 Planned | - | - |
 | Phase 6: Testing | 📋 Planned | - | - |
 | Phase 7: Documentation | 📋 Planned | - | - |
