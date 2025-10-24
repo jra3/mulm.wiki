@@ -457,7 +457,7 @@ FROM species_name_group;
 |-------|--------|-----------------|-------|
 | Phase 0: Pre-requisites | ✅ Complete | 2025-10-24 | API token obtained |
 | Phase 1: Database Schema | ✅ Complete | 2025-10-24 | Migration 036 applied |
-| Phase 1.5: CSV Import | 🚧 In Progress | - | Script in development |
+| Phase 1.5: CSV Import | ✅ Complete | 2025-10-24 | Script ready, CSV-parse installed |
 | Phase 2: API Client | 📋 Planned | - | - |
 | Phase 3: Sync Script | 📋 Planned | - | - |
 | Phase 4: Admin UI | 📋 Planned | - | - |
