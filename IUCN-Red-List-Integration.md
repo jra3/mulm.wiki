@@ -460,7 +460,7 @@ FROM species_name_group;
 | Phase 1.5: CSV Import | ✅ Complete | 2025-10-24 | Script ready, CSV-parse installed |
 | Phase 2: API Client | ✅ Complete | 2025-10-24 | Full TypeScript client with rate limiting |
 | Phase 3: Database Functions | ✅ Complete | 2025-10-24 | TDD approach, 15 tests, all passing |
-| Phase 4: Sync Script | 📋 Planned | - | - |
+| Phase 4: Bulk Sync Script | ✅ Complete | 2025-10-24 | Full CLI tool with progress tracking |
 | Phase 5: Admin UI | 📋 Planned | - | - |
 | Phase 5: Public Display | 📋 Planned | - | - |
 | Phase 6: Testing | 📋 Planned | - | - |
