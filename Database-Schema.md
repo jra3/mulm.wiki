@@ -30,10 +30,12 @@ erDiagram
     members ||--o{ activity_feed : "generates"
     members ||--o{ submission_notes : "writes"
 
-    submissions ||--o| species_name : "references"
+    submissions ||--o| species_common_name : "references"
+    submissions ||--o| species_scientific_name : "references"
     submissions ||--o{ submission_notes : "has"
 
-    species_name }o--|| species_name_group : "belongs to"
+    species_common_name }o--|| species_name_group : "belongs to"
+    species_scientific_name }o--|| species_name_group : "belongs to"
 
     members {
         INTEGER id PK
@@ -51,7 +53,8 @@ erDiagram
         DATETIME created_on
         DATETIME updated_on
         INTEGER member_id FK
-        INTEGER species_name_id FK
+        INTEGER common_name_id FK
+        INTEGER scientific_name_id FK
         TEXT species_type
         TEXT species_class
         TEXT species_common_name
@@ -125,14 +128,22 @@ erDiagram
     species_name_group {
         INTEGER group_id PK
         TEXT program_class
+        TEXT species_type
         TEXT canonical_genus
         TEXT canonical_species_name
+        INTEGER base_points
+        INTEGER is_cares_species
     }
 
-    species_name {
-        INTEGER name_id PK
+    species_common_name {
+        INTEGER common_name_id PK
         INTEGER group_id FK
         TEXT common_name
+    }
+
+    species_scientific_name {
+        INTEGER scientific_name_id PK
+        INTEGER group_id FK
         TEXT scientific_name
     }
 
@@ -217,11 +228,12 @@ Tracks breeding/propagation submissions for all programs (fish, plants, corals).
 | created_on | DATETIME | DEFAULT CURRENT_TIMESTAMP | When draft was created |
 | updated_on | DATETIME | DEFAULT CURRENT_TIMESTAMP | Last modification timestamp |
 | member_id | INTEGER | FK → members(id) ON DELETE SET NULL | Submitting member |
-| species_name_id | INTEGER | FK → species_name(name_id) ON DELETE SET NULL | Linked species from catalog |
-| species_type | TEXT | NULL | Legacy species type |
-| species_class | TEXT | NULL | Species classification |
-| species_common_name | TEXT | NULL | Common name (may differ from catalog) |
-| species_latin_name | TEXT | NULL | Scientific name (may differ from catalog) |
+| common_name_id | INTEGER | FK → species_common_name(common_name_id) ON DELETE SET NULL | Linked common name from catalog |
+| scientific_name_id | INTEGER | FK → species_scientific_name(scientific_name_id) ON DELETE SET NULL | Linked scientific name from catalog |
+| species_type | TEXT | NOT NULL | Species type: 'Fish', 'Plant', 'Invert', or 'Coral' |
+| species_class | TEXT | NOT NULL | Species classification/program class |
+| species_common_name | TEXT | NOT NULL | Common name entered by member |
+| species_latin_name | TEXT | NOT NULL | Scientific name entered by member |
 | water_type | TEXT | NULL | Freshwater, brackish, saltwater |
 | count | TEXT | NULL | Number of offspring/propagations |
 | reproduction_date | DATETIME | NULL | Date of breeding/propagation |
@@ -368,38 +380,73 @@ Saves tank parameter templates for quick submission entry.
 
 ## Species Catalog
 
+The species catalog uses a **split schema** design with three tables to independently manage common names and scientific names.
+
 ### species_name_group
 
-Groups related species names together (synonyms, common name variants).
+The core species table containing canonical (authoritative) taxonomic names and metadata.
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
 | group_id | INTEGER | PRIMARY KEY | Auto-incrementing group ID |
-| program_class | TEXT | NOT NULL | Program: 'fish', 'plant', or 'coral' |
-| canonical_genus | TEXT | NOT NULL | Standardized genus name |
-| canonical_species_name | TEXT | NOT NULL | Standardized species name |
+| program_class | TEXT | NOT NULL | BAP program class (e.g., "Cichlids - New World", "Livebearers") |
+| species_type | TEXT | NOT NULL | High-level category: 'Fish', 'Plant', 'Invert', or 'Coral' |
+| canonical_genus | TEXT | NOT NULL | Authoritative genus name |
+| canonical_species_name | TEXT | NOT NULL | Authoritative species epithet |
+| base_points | INTEGER | NULL | Base points awarded for breeding this species |
+| is_cares_species | INTEGER | DEFAULT 0 | CARES conservation priority flag (0 or 1) |
+| external_references | TEXT | NULL | JSON array of reference URLs |
+| image_links | TEXT | NULL | JSON array of image URLs |
+| iucn_redlist_category | TEXT | NULL | IUCN conservation status (e.g., 'VU', 'EN', 'CR') |
+| iucn_population_trend | TEXT | NULL | Population trend from IUCN |
+| iucn_taxon_id | INTEGER | NULL | IUCN Red List taxon ID |
+| iucn_last_synced_at | DATETIME | NULL | Last IUCN data sync timestamp |
 
 **Unique Constraint:** `(canonical_genus, canonical_species_name)`
 
-### species_name
+**Design:** Each row represents one biological species with its standardized taxonomic name.
 
-Individual species name entries (common and scientific names).
+### species_common_name
+
+Common name variants for species (many-to-one with species_name_group).
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
-| name_id | INTEGER | PRIMARY KEY | Auto-incrementing name ID |
+| common_name_id | INTEGER | PRIMARY KEY | Auto-incrementing common name ID |
 | group_id | INTEGER | FK → species_name_group(group_id) ON DELETE CASCADE | Parent species group |
-| common_name | TEXT | NOT NULL | Common name variant |
-| scientific_name | TEXT | NOT NULL | Scientific name variant |
+| common_name | TEXT | NOT NULL | Common name variant (e.g., "Guppy", "Fancy Guppy") |
 
-**Unique Constraint:** `(common_name, scientific_name)`
+**Unique Constraint:** `(group_id, common_name)` - Each species can have each common name only once
 
 **Indexes:**
-- Species search optimization (migration 006)
+- `idx_species_common_name_lookup` - Fast search by common name
+- `idx_species_common_name_group` - List all common names for a species
 
-**Relationship:**
-- One species group can have many name variants (synonyms, trade names)
-- Submissions link to species_name, which rolls up to canonical group
+**Design:** One species can have many common names. Each common name is independent.
+
+### species_scientific_name
+
+Scientific name variants for species (many-to-one with species_name_group).
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| scientific_name_id | INTEGER | PRIMARY KEY | Auto-incrementing scientific name ID |
+| group_id | INTEGER | FK → species_name_group(group_id) ON DELETE CASCADE | Parent species group |
+| scientific_name | TEXT | NOT NULL | Scientific name variant (synonyms, reclassifications) |
+
+**Unique Constraint:** `(group_id, scientific_name)` - Each species can have each scientific name only once
+
+**Indexes:**
+- `idx_species_scientific_name_lookup` - Fast search by scientific name
+- `idx_species_scientific_name_group` - List all scientific names for a species
+
+**Design:** One species can have many scientific names (historical synonyms, misspellings, reclassifications).
+
+**Split Schema Benefits:**
+- Common names and scientific names are managed independently
+- A species can have multiple common names with one scientific name, or vice versa
+- No forced pairing of common + scientific (was a limitation of old schema)
+- More flexible for real-world taxonomy (many scientific synonyms, one common name is common)
 
 ## Authentication & Security
 
@@ -561,6 +608,31 @@ activity_type TEXT CHECK (activity_type IN ('submission_approved', 'award_grante
 | 013-add-denial-fields.sql | Submission denial tracking |
 | 014-add-submission-images.sql | Image attachment support |
 | 015-add-submission-notes.sql | Admin notes on submissions |
+| 016-add-oauth-state.sql | OAuth state tracking for security |
+| 017-add-account-lockout.sql | Failed login tracking and account lockout |
+| 018-import-fish-species-data.sql | Initial fish species import |
+| 019-add-species-type.sql | Add species_type field to species_name_group |
+| 020-extend-species-metadata.sql | Add metadata fields (points, CARES, references) |
+| 021-import-aquatic-plants.sql | Import aquatic plant species |
+| 022-mark-cares-species.sql | Mark CARES conservation species |
+| 023-set-species-points.sql | Set base point values for species |
+| 024-add-video-url.sql | Add video URL support to submissions |
+| 025-create-species-common-name-table.sql | Create species_common_name split table |
+| 026-create-species-scientific-name-table.sql | Create species_scientific_name split table |
+| 027-populate-split-name-tables.sql | Migrate data from species_name to split tables |
+| 028-add-submission-name-fks.sql | Add common_name_id and scientific_name_id to submissions |
+| 029-backfill-submission-name-references.sql | Link submissions to split tables |
+| 030-complete-split-schema-migration.sql | **BREAKING:** Drop legacy species_name table, complete split schema |
+| 031-add-webauthn-support.sql | Add passkey/WebAuthn authentication |
+| 032-split-cichlid-classes.sql | Split Cichlids class into Old World/New World |
+| 033-add-cares-species-bonus.sql | Add CARES species bonus points |
+| 034-add-article-link.sql | Add article link to submissions |
+| 035-add-changes-requested-fields.sql | Add "request changes" workflow fields |
+| 036-add-iucn-integration.sql | Add IUCN Red List integration fields and tables |
+| 037-add-iucn-url.sql | Add IUCN species page URL field |
+| 038-add-iucn-canonical-recommendations.sql | Add IUCN canonical name recommendations table |
+
+**Critical Migration:** Migration 030 dropped the legacy `species_name` table and completed the transition to the split schema with separate `species_common_name` and `species_scientific_name` tables.
 
 ## Query Patterns
 
