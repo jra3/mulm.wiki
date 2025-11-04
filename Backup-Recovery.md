@@ -510,7 +510,7 @@ chmod +x ~/scripts/weekly-snapshot.sh
 crontab -e
 
 # Add: Run every Sunday at 3 AM
-0 3 * * 0 /Users/john/scripts/weekly-snapshot.sh >> /Users/john/logs/snapshot.log 2>&1
+0 3 * * 0 ~/scripts/weekly-snapshot.sh >> ~/logs/snapshot.log 2>&1
 ```
 
 ---
@@ -913,4 +913,4 @@ sqlite3 backup-file.db "SELECT name FROM migrations ORDER BY id DESC LIMIT 1;"
 
 ---
 
-**Last Updated:** October 2025
+**Last Updated: November 2025

@@ -24,9 +24,10 @@ npm run test:watch                          # Watch mode
 
 ### Database
 ```bash
-sqlite3 database/database.db               # Open DB CLI
-sqlite3 database/database.db ".schema"     # Show schema
-sqlite3 database/database.db "SELECT * FROM members;" # Query
+sqlite3 db/database.db               # Open DB CLI (development)
+sqlite3 db/database.db ".schema"     # Show schema
+sqlite3 db/database.db "SELECT * FROM members;" # Query
+# For production, use: ssh BAP "sqlite3 /mnt/basny-data/app/database/database.db"
 ```
 
 ### Deployment

@@ -576,4 +576,4 @@ src/
 
 ---
 
-**Last Updated:** October 2025
+**Last Updated: November 2025

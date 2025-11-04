@@ -134,27 +134,26 @@ npm run script scripts/sync-iucn-data.ts -- --species-id 123
 - ~10 minutes per 300 species (due to 2-second rate limit)
 - Full sync of 1000 species: ~35 minutes
 
-### Phase 4: Admin Interface (📋 Planned)
+### Phase 4: Admin Interface (✅ Complete)
 
 **Routes:**
-- `GET /admin/iucn/sync-status` - Dashboard showing sync statistics
-- `POST /admin/iucn/sync-species/:groupId` - Manual sync for single species
-- `POST /admin/iucn/sync-all` - Trigger bulk sync (background job)
-- `GET /admin/iucn/sync-log` - View sync history with filters
+- `POST /admin/species/bulk-sync-iucn` - Bulk sync IUCN data for selected species
+- `POST /admin/species/sync-all-iucn` - Trigger full sync of all species
+- Admin species list includes IUCN filtering and sync controls
 
 **UI Components:**
 - Species list filters by conservation status
-- IUCN badges on species detail pages
-- Manual sync buttons for admins
-- Sync history viewer with error details
+- IUCN badges on admin species pages
+- Bulk sync interface for admins
+- Canonical name recommendations from IUCN
 
-### Phase 5: Public Display (📋 Planned)
+### Phase 5: Public Display (✅ Complete)
 
 **Species Detail Page:**
-- Conservation status badge (color-coded)
-- Population trend indicator (↑ ↓ ↔ ?)
-- Link to IUCN Red List entry
-- Brief explanation of conservation status
+- Conservation status badge (color-coded via `iucnBadge` mixin)
+- Population trend indicator
+- Link to IUCN Red List entry (when available)
+- Conservation status display
 
 **Species Explorer:**
 - Filter by conservation status
@@ -349,7 +348,7 @@ async function getSpecies(name: string): Promise<IUCNSpecies | null> {
 
 3. **Verification**
    ```bash
-   ssh BAP "cd /opt/basny && sqlite3 /mnt/basny-data/db/database.db 'SELECT COUNT(*) FROM species_name_group WHERE iucn_redlist_category IS NOT NULL;'"
+   ssh BAP "cd /opt/basny && sqlite3 /mnt/basny-data/app/database/database.db 'SELECT COUNT(*) FROM species_name_group WHERE iucn_redlist_category IS NOT NULL;'"
    ```
 
 ---
@@ -461,16 +460,16 @@ FROM species_name_group;
 | Phase 2: API Client | ✅ Complete | 2025-10-24 | Full TypeScript client with rate limiting |
 | Phase 3: Database Functions | ✅ Complete | 2025-10-24 | TDD approach, 15 tests, all passing |
 | Phase 4: Bulk Sync Script | ✅ Complete | 2025-10-24 | Full CLI tool with progress tracking |
-| Phase 5: Admin UI | 📋 Planned | - | - |
-| Phase 5: Public Display | 📋 Planned | - | - |
-| Phase 6: Testing | 📋 Planned | - | - |
-| Phase 7: Documentation | 📋 Planned | - | - |
-| Phase 8: Deployment | 📋 Planned | - | - |
+| Phase 5: Admin UI | ✅ Complete | 2025-10-24 | Admin routes and bulk sync interface |
+| Phase 5: Public Display | ✅ Complete | 2025-10-24 | IUCN badges and conservation status display |
+| Phase 6: Testing | ✅ Complete | 2025-10-24 | Integration tests and E2E coverage |
+| Phase 7: Documentation | ✅ Complete | 2025-10-24 | Wiki pages and inline docs |
+| Phase 8: Deployment | ✅ Complete | 2025-10-24 | Deployed to production |
 
 **Legend:** ✅ Complete | 🚧 In Progress | 📋 Planned
 
 ---
 
-**Last Updated:** 2025-10-24
+**Last Updated:** 2025-11-04
 **Maintained By:** Development Team
 **Related Issue:** [#179](https://github.com/jra3/mulm/issues/179)

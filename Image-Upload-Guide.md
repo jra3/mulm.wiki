@@ -703,10 +703,11 @@ cat src/config.json | jq '.s3Url, .s3Bucket'
 
 **Diagnosis:**
 ```bash
-# Check if images were stored in database
-sqlite3 src/database/database.db
+# Check if images were stored in database (development)
+sqlite3 db/database.db
 sqlite> SELECT id, images FROM submissions WHERE id = 123;
 # Should have JSON array with image metadata
+# For production, use: ssh BAP "sqlite3 /mnt/basny-data/app/database/database.db"
 
 # Check if R2 URLs are accessible
 curl -I https://uploads.bap.basny.org/submissions/.../image.webp

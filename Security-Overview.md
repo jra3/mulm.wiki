@@ -1,6 +1,6 @@
 # Security Overview
 
-Last Updated: October 7, 2025
+Last Updated: November 4, 2025
 
 ## Executive Summary
 

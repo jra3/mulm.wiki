@@ -785,3 +785,7 @@ npm audit --production
 ---
 
 **Security is everyone's responsibility. When in doubt, ask!**
+
+---
+
+**Last Updated:** November 2025

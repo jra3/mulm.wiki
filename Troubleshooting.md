@@ -198,7 +198,7 @@ div.hover:bg-blue-500.md:flex
 div(class="hover:bg-blue-500 md:flex")
 ```
 
-**See:** [CLAUDE.md - Pug Template Guidelines](../CLAUDE.md#pug-template-guidelines)
+**See:** [src/views/README.md - Pug Template Guidelines](../src/views/README.md#pug-template-guidelines)
 
 ---
 
@@ -1047,4 +1047,4 @@ If you can't resolve the issue:
 
 ---
 
-**Last Updated:** October 2025
+**Last Updated: November 2025

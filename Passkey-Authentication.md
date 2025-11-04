@@ -695,4 +695,4 @@ export const loginRateLimiter = rateLimit({
 
 ---
 
-**Last Updated:** October 2025
+**Last Updated: November 2025

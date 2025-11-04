@@ -599,4 +599,4 @@ curl https://bap.basny.org/health
 
 **Remember: Preparation is key. Review this guide periodically and conduct drills.**
 
-**Last Updated:** October 2025
+**Last Updated: November 2025

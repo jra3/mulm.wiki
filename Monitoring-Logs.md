@@ -668,7 +668,7 @@ bash ~/scripts/check-basny-health.sh
 crontab -e
 
 # Run every hour
-0 * * * * /Users/john/scripts/check-basny-health.sh >> /Users/john/logs/basny-health.log 2>&1
+0 * * * * ~/scripts/check-basny-health.sh >> ~/logs/basny-health.log 2>&1
 ```
 
 ---
@@ -870,4 +870,4 @@ See [Log Persistence](#log-persistence) section above for logrotate configuratio
 
 ---
 
-**Last Updated:** October 2025
+**Last Updated: November 2025

@@ -429,6 +429,6 @@ A: Generally no, unless there was an error in recording or if membership lapses.
 
 ---
 
-**Last Updated:** October 2025
+**Last Updated: November 2025
 
 **Note:** These rules are based on Brooklyn Aquarium Society's BAP program. Other clubs may have different requirements. Always check with your local club's program coordinator for official rules.
