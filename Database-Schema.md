@@ -33,9 +33,13 @@ erDiagram
     submissions ||--o| species_common_name : "references"
     submissions ||--o| species_scientific_name : "references"
     submissions ||--o{ submission_notes : "has"
+    submissions ||--o{ submission_images : "has"
+    submissions ||--o{ submission_supplements : "has"
 
     species_common_name }o--|| species_name_group : "belongs to"
     species_scientific_name }o--|| species_name_group : "belongs to"
+    species_name_group ||--o{ species_external_references : "has"
+    species_name_group ||--o{ species_images : "has"
 
     members {
         INTEGER id PK
@@ -81,8 +85,6 @@ erDiagram
         TEXT light_hours
         TEXT co2
         TEXT co2_description
-        TEXT supplement_type
-        TEXT supplement_regimen
         DATETIME submitted_on
         DATETIME approved_on
         INTEGER approved_by FK
@@ -97,7 +99,25 @@ erDiagram
         DATETIME denied_on
         INTEGER denied_by FK
         TEXT denied_reason
-        TEXT images
+    }
+
+    submission_images {
+        INTEGER id PK
+        INTEGER submission_id FK
+        TEXT r2_key
+        TEXT public_url
+        INTEGER file_size
+        DATETIME uploaded_at
+        TEXT content_type
+        INTEGER display_order
+    }
+
+    submission_supplements {
+        INTEGER id PK
+        INTEGER submission_id FK
+        TEXT supplement_type
+        TEXT supplement_regimen
+        INTEGER display_order
     }
 
     awards {
@@ -133,6 +153,10 @@ erDiagram
         TEXT canonical_species_name
         INTEGER base_points
         INTEGER is_cares_species
+        TEXT iucn_redlist_category
+        TEXT iucn_population_trend
+        INTEGER iucn_redlist_id
+        TEXT iucn_redlist_url
     }
 
     species_common_name {
@@ -145,6 +169,20 @@ erDiagram
         INTEGER scientific_name_id PK
         INTEGER group_id FK
         TEXT scientific_name
+    }
+
+    species_external_references {
+        INTEGER id PK
+        INTEGER group_id FK
+        TEXT reference_url
+        INTEGER display_order
+    }
+
+    species_images {
+        INTEGER id PK
+        INTEGER group_id FK
+        TEXT image_url
+        INTEGER display_order
     }
 
     password_account {
@@ -256,8 +294,6 @@ Tracks breeding/propagation submissions for all programs (fish, plants, corals).
 | light_hours | TEXT | NULL | Photoperiod duration |
 | co2 | TEXT | NULL | CO2 supplementation (yes/no) |
 | co2_description | TEXT | NULL | CO2 system details |
-| supplement_type | TEXT | NULL | Fertilizer/supplement types |
-| supplement_regimen | TEXT | NULL | Dosing schedule |
 | submitted_on | DATETIME | NULL | When submitted for approval |
 | approved_on | DATETIME | NULL | When approved by admin |
 | approved_by | INTEGER | FK → members(id) ON DELETE RESTRICT | Admin who approved |
@@ -272,7 +308,6 @@ Tracks breeding/propagation submissions for all programs (fish, plants, corals).
 | denied_on | DATETIME | NULL | When submission was denied |
 | denied_by | INTEGER | FK → members(id) ON DELETE RESTRICT | Admin who denied |
 | denied_reason | TEXT | NULL | Reason for denial |
-| images | TEXT | NULL | JSON array of image metadata |
 
 **Indexes:**
 - `idx_member_id` - Fast member submission lookups
@@ -395,8 +430,6 @@ The core species table containing canonical (authoritative) taxonomic names and 
 | canonical_species_name | TEXT | NOT NULL | Authoritative species epithet |
 | base_points | INTEGER | NULL | Base points awarded for breeding this species |
 | is_cares_species | INTEGER | DEFAULT 0 | CARES conservation priority flag (0 or 1) |
-| external_references | TEXT | NULL | JSON array of reference URLs |
-| image_links | TEXT | NULL | JSON array of image URLs |
 | iucn_redlist_category | TEXT | NULL | IUCN conservation status (e.g., 'VU', 'EN', 'CR') |
 | iucn_population_trend | TEXT | NULL | Population trend from IUCN |
 | iucn_taxon_id | INTEGER | NULL | IUCN Red List taxon ID |
@@ -447,6 +480,86 @@ Scientific name variants for species (many-to-one with species_name_group).
 - A species can have multiple common names with one scientific name, or vice versa
 - No forced pairing of common + scientific (was a limitation of old schema)
 - More flexible for real-world taxonomy (many scientific synonyms, one common name is common)
+
+### species_external_references
+
+External reference URLs for species (many-to-one with species_name_group).
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INTEGER | PRIMARY KEY | Auto-incrementing reference ID |
+| group_id | INTEGER | FK → species_name_group(group_id) ON DELETE CASCADE | Parent species group |
+| reference_url | TEXT | NOT NULL | External reference URL (FishBase, IUCN, etc.) |
+| display_order | INTEGER | DEFAULT 0 | Order for display |
+
+**Unique Constraint:** `(group_id, reference_url)` - Each URL appears once per species
+
+**Indexes:**
+- `idx_species_references_group` - List all references for a species
+
+**Design:** Stores reference links to external databases and resources for each species.
+
+### species_images
+
+Image URLs for species (many-to-one with species_name_group).
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INTEGER | PRIMARY KEY | Auto-incrementing image ID |
+| group_id | INTEGER | FK → species_name_group(group_id) ON DELETE CASCADE | Parent species group |
+| image_url | TEXT | NOT NULL | Image URL |
+| display_order | INTEGER | DEFAULT 0 | Order for display |
+
+**Unique Constraint:** `(group_id, image_url)` - Each image URL appears once per species
+
+**Indexes:**
+- `idx_species_images_group` - List all images for a species
+
+**Design:** Stores reference images for each species.
+
+## Submission-Related Tables
+
+### submission_images
+
+Image metadata for submission photos (many-to-one with submissions).
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INTEGER | PRIMARY KEY | Auto-incrementing image ID |
+| submission_id | INTEGER | FK → submissions(id) ON DELETE CASCADE | Parent submission |
+| r2_key | TEXT | NOT NULL | Cloudflare R2 object key |
+| public_url | TEXT | NOT NULL | Public CDN URL for the image |
+| file_size | INTEGER | NOT NULL | File size in bytes |
+| uploaded_at | DATETIME | NOT NULL | Upload timestamp |
+| content_type | TEXT | NOT NULL | MIME type (image/jpeg, image/png, etc.) |
+| display_order | INTEGER | DEFAULT 0 | Order for display |
+
+**Unique Constraint:** `(submission_id, r2_key)` - Each image appears once per submission
+
+**Indexes:**
+- `idx_submission_images_submission` - List all images for a submission
+
+**Design:** Stores metadata for submission photos uploaded to Cloudflare R2. The actual image files are stored in R2; this table tracks URLs and metadata.
+
+### submission_supplements
+
+Plant fertilizer/supplement data for submissions (many-to-one with submissions).
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INTEGER | PRIMARY KEY | Auto-incrementing supplement ID |
+| submission_id | INTEGER | FK → submissions(id) ON DELETE CASCADE | Parent submission |
+| supplement_type | TEXT | NOT NULL | Type of supplement/fertilizer |
+| supplement_regimen | TEXT | NOT NULL | Dosing schedule/regimen |
+| display_order | INTEGER | DEFAULT 0 | Order for display |
+
+**Unique Constraint:** `(submission_id, supplement_type, supplement_regimen)` - Each supplement/regimen combo appears once per submission
+
+**Indexes:**
+- `idx_submission_supplements_submission` - List all supplements for a submission
+- `idx_submission_supplements_type` - Search by supplement type
+
+**Design:** Stores plant supplement data that was previously stored as parallel JSON arrays. The normalized structure allows proper querying and indexing.
 
 ## Authentication & Security
 
