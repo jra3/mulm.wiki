@@ -55,6 +55,7 @@ In-depth technical guides for developers:
 |-------|-------------|----------------|
 | **[Database Schema](Database-Schema)** | Complete database documentation with ER diagrams | 13 tables, relationships, query patterns, indexes |
 | **[Species Names System](Species-Names-System)** | How the species catalog and synonyms work | Canonical names, name variants, grouping, search, linking submissions |
+| **[External Data Sources](External-Data-Sources)** | Integration with Wikipedia, GBIF, and FishBase | 138 links, 173 images, sync scripts, coverage stats, troubleshooting |
 | **[IUCN Red List Integration](IUCN-Red-List-Integration)** | Conservation status integration with IUCN API | Database schema, API client, sync process, deployment, troubleshooting |
 | **[Species MCP Server Usage](Species-MCP-Server-Usage)** | Using the MCP server for species database management | Setup, Claude Desktop integration, tools, examples, troubleshooting |
 | **[Species MCP Server Specification](Species-MCP-Server-Specification)** | Complete MCP server API reference | Resources, tools, input schemas, validations, use cases |
