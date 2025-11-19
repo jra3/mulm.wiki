@@ -341,7 +341,35 @@ npm run script scripts/sync-<source>-external-data.ts -- --db=/path/to/db
 
 ## Usage
 
-### Quick Start: Sync All Sources
+### Automated Sync (Production)
+
+**The recommended approach for production is automated syncing via cron:**
+
+```bash
+# On production server (one-time setup)
+ssh BAP
+cd /opt/basny
+./scripts/setup-external-data-cron.sh
+```
+
+This installs a cron job that runs daily at 3 AM to sync all sources automatically. See [Automated Sync](#automated-sync-cron) section below for details.
+
+### Manual Sync: All Sources
+
+Use the master orchestrator for one-command syncing:
+
+```bash
+# Dry-run all sources (safe, preview only)
+npm run script scripts/sync-all-external-data.ts
+
+# Execute all sources
+npm run script scripts/sync-all-external-data.ts -- --execute
+
+# Test with limited species
+npm run script scripts/sync-all-external-data.ts -- --execute --limit=5
+```
+
+### Manual Sync: Individual Sources
 
 ```bash
 # 1. Dry-run to preview (safe)
@@ -429,6 +457,310 @@ Species with most images (across all sources):
 | Discosoma ferrugata | Red Mushroom Coral | Coral | 13 | Wikipedia (3) + GBIF (10) |
 | Poecilia reticulata | Guppy | Fish | 11 | FishBase (5) + Wikipedia (3) + GBIF (3) |
 | Ancistrus cirrhosus | Bristlenose Pleco | Fish | 6 | FishBase (1) + Wikipedia (3) + GBIF (0) |
+
+---
+
+## Automated Sync (Cron)
+
+### Overview
+
+The external data sync system can run automatically during off-peak hours on production servers. This is the **recommended approach** for production deployments.
+
+**Benefits:**
+- ✅ **Fully automated** - Set it and forget it
+- ✅ **Off-peak hours** - Runs when traffic is lowest (default: 3 AM)
+- ✅ **Conservative** - Respectful rate limits and delays
+- ✅ **Monitored** - Comprehensive logs with 30-day rotation
+- ✅ **Safe** - Idempotent, no deletions, transaction-safe
+
+### Quick Setup
+
+**On Production Server:**
+
+```bash
+# SSH to production
+ssh BAP
+
+# Navigate to project
+cd /opt/basny
+
+# Pull latest code (if not already done)
+git pull
+
+# Run setup script (installs cron for 3 AM daily)
+./scripts/setup-external-data-cron.sh
+```
+
+The setup script will:
+1. Create log directory at `/var/log/mulm/`
+2. Configure log rotation (30 days retention)
+3. Install cron job
+4. Test the sync with a dry-run
+
+**That's it!** The sync will now run automatically every day at 3 AM.
+
+### Custom Schedule
+
+To use a different schedule:
+
+```bash
+# Sunday at 2 AM (weekly)
+./scripts/setup-external-data-cron.sh --schedule "0 2 * * 0"
+
+# Monday at 4 AM (weekly)
+./scripts/setup-external-data-cron.sh --schedule "0 4 * * 1"
+
+# Every other day at 3 AM
+./scripts/setup-external-data-cron.sh --schedule "0 3 */2 * *"
+```
+
+**Cron expression format:** `MIN HOUR DAY MONTH WEEKDAY`
+
+**Recommended schedules:**
+
+| Frequency | Expression | Use Case |
+|-----------|-----------|----------|
+| Daily at 3 AM | `0 3 * * *` | Active database, new species added frequently |
+| Weekly (Sunday 2 AM) | `0 2 * * 0` | Stable database, moderate activity |
+| Weekly (Monday 4 AM) | `0 4 * * 1` | Alternative timing |
+| Every other day | `0 3 */2 * *` | Moderate frequency |
+
+### What Gets Synced
+
+**By default** (without `--force`):
+- Species with approved submissions
+- Species NOT synced within last 90 days
+- Prioritized by submission count (most popular first)
+- All three sources: Wikipedia, GBIF, FishBase
+
+**Sync behavior:**
+- Only **new** links/images are added
+- Existing data is preserved
+- No deletions occur
+- Display order is maintained
+- Transaction-safe (all-or-nothing per species)
+
+### Expected Duration
+
+Typical sync times for daily runs:
+
+| New/Updated Species | Duration |
+|---------------------|----------|
+| 0-5 species | 1-3 minutes |
+| 5-10 species | 2-5 minutes |
+| 10-20 species | 5-10 minutes |
+| 20-50 species | 10-20 minutes |
+
+The 3 AM schedule ensures plenty of time before users wake up.
+
+### Monitoring
+
+**View Logs:**
+
+```bash
+# Real-time (watch live)
+tail -f /var/log/mulm/external-data-sync.log
+
+# Last sync (most recent 100 lines)
+tail -100 /var/log/mulm/external-data-sync.log
+
+# Search for errors
+grep "❌" /var/log/mulm/external-data-sync.log
+
+# View specific date (compressed)
+zcat /var/log/mulm/external-data-sync.log-20251119.gz | less
+```
+
+**Check Cron Status:**
+
+```bash
+# View installed cron jobs
+crontab -l
+
+# Check cron execution logs
+grep CRON /var/log/syslog | tail -20
+
+# Verify cron service is running
+sudo systemctl status cron
+```
+
+**Log Format:**
+
+Each sync produces output like:
+
+```
+================================================================================
+🌐 External Data Sync Orchestrator
+================================================================================
+Mode: 🔴 EXECUTE
+Started: 2025-11-19T03:00:01.234Z
+================================================================================
+
+[Processing Wikipedia/Wikidata...]
+[1/10] Processing Poecilia reticulata (Fish)... ✅ 2 links, 3 images
+...
+
+=== Summary ===
+Total processed: 10
+  ✅ Success: 8
+  ❌ Not found: 2
+Total new links: 15
+Total new images: 20
+
+✅ Sync completed!
+```
+
+### Rate Limiting
+
+The automated sync uses **conservative rate limiting** to be respectful to API providers:
+
+| Source | Delay Between Requests | Additional Delays |
+|--------|----------------------|-------------------|
+| Wikipedia/Wikidata | 100ms | 30s before next source |
+| GBIF | 120ms | 30s before next source |
+| FishBase | None (local data) | 30s before next source |
+
+Total sync includes:
+- Request delays within each source
+- **30 second pauses** between sources
+- Automatic retry with exponential backoff on errors
+
+### Email Notifications (Optional)
+
+To receive email on sync completion or errors:
+
+```bash
+# Edit crontab
+crontab -e
+
+# Add MAILTO at the top
+MAILTO=your-email@example.com
+
+# The cron job will email stdout/stderr
+0 3 * * * cd /opt/basny && npm run script scripts/sync-all-external-data.ts -- --execute
+```
+
+### Disabling or Modifying
+
+**Temporarily Disable:**
+
+```bash
+crontab -e
+# Add # at start of line:
+# 0 3 * * * cd /opt/basny && npm run script scripts/sync-all-external-data.ts -- --execute
+```
+
+**Change Schedule:**
+
+```bash
+# Re-run setup with new schedule
+./scripts/setup-external-data-cron.sh --schedule "0 2 * * 0"
+```
+
+**Permanently Remove:**
+
+```bash
+crontab -e
+# Delete the line containing 'sync-all-external-data.ts'
+```
+
+### Performance Tuning
+
+If syncs are taking too long or using too many resources:
+
+**1. Limit species per run:**
+
+Edit crontab to add `--limit` argument:
+
+```bash
+crontab -e
+
+# Change to:
+0 3 * * * cd /opt/basny && npm run script scripts/sync-all-external-data.ts -- --execute --limit=20
+```
+
+**2. Run less frequently:**
+
+```bash
+# Weekly instead of daily
+./scripts/setup-external-data-cron.sh --schedule "0 3 * * 0"
+```
+
+**3. Skip sources:**
+
+```bash
+# Skip FishBase if it's slow
+crontab -e
+
+# Add --skip-fishbase:
+0 3 * * * cd /opt/basny && npm run script scripts/sync-all-external-data.ts -- --execute --skip-fishbase
+```
+
+**4. Stagger sources:**
+
+Run different sources on different days:
+
+```bash
+crontab -e
+
+# Wikipedia on Mondays
+0 3 * * 1 cd /opt/basny && npm run script scripts/sync-wikipedia-external-data.ts -- --execute
+
+# GBIF on Wednesdays
+0 3 * * 3 cd /opt/basny && npm run script scripts/sync-gbif-external-data.ts -- --execute
+
+# FishBase on Fridays
+0 3 * * 5 cd /opt/basny && npm run script scripts/sync-fishbase-external-data-duckdb.ts -- --execute
+```
+
+### Troubleshooting Cron
+
+**Cron not running:**
+
+```bash
+# Check if cron service is active
+sudo systemctl status cron
+
+# Start if stopped
+sudo systemctl start cron
+
+# Enable on boot
+sudo systemctl enable cron
+```
+
+**Sync not executing:**
+
+Check cron logs:
+```bash
+grep CRON /var/log/syslog | grep sync-all-external-data
+```
+
+Common issues:
+- PATH not set (script uses absolute paths, should work)
+- Permissions (run setup script as deployment user)
+- Database locked (ensure no other writes during sync)
+
+**High resource usage:**
+
+Monitor during sync:
+```bash
+# Watch CPU/memory
+top
+
+# Watch process
+ps aux | grep ts-node
+```
+
+Solutions:
+- Reduce batch size with `--limit`
+- Run during lower-traffic hours
+- Increase delays in integration clients
+
+### Complete Documentation
+
+For comprehensive guide including troubleshooting, performance tips, and advanced configurations, see:
+
+**[docs/EXTERNAL_DATA_CRON_SETUP.md](https://github.com/jra3/mulm/blob/main/docs/EXTERNAL_DATA_CRON_SETUP.md)**
 
 ---
 
@@ -549,10 +881,11 @@ npm run script scripts/sync-wikipedia-external-data.ts -- --execute --species-id
    - Occurrence maps
    - Manual sync triggers from admin panel
 
-3. **Automated Sync Scheduling**
-   - Cron job to sync weekly
-   - Email reports of sync results
-   - Alert on errors
+3. **Automated Sync Scheduling** ✅ **COMPLETED**
+   - ✅ Cron job setup script
+   - ✅ Configurable schedules (daily/weekly/custom)
+   - ✅ Comprehensive logging with rotation
+   - ⏳ Email reports (manual setup available)
 
 4. **Data Quality Improvements**
    - Automatic capitalization fixes
