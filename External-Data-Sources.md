@@ -2,11 +2,7 @@
 
 The BAP platform integrates with multiple authoritative biodiversity databases to automatically enrich species records with external links, images, distribution maps, and taxonomic information.
 
-**Quick Stats:**
 - 🌐 **3 integrated data sources** (Wikipedia/Wikidata, GBIF, FishBase)
-- 📊 **138 external reference links** across all species
-- 🖼️ **173 specimen images** from authoritative sources
-- ✅ **77 successfully synced species** with submissions
 - 🌍 **All species types covered** (Fish, Corals, Inverts, Plants)
 
 ---
@@ -88,13 +84,6 @@ Each species group can have:
 - **Rate Limiting:** 100ms between requests
 - **Match Criteria:** Exact scientific name match
 
-#### Statistics
-
-- ✅ **36 species** synced successfully (68% success rate)
-- 🔗 **70 reference links** added (Wikidata + Wikipedia)
-- 🖼️ **92 images** from Wikimedia Commons
-- 📈 **Coverage:** 27 Fish, 4 Corals, 3 Inverts, 2 Plants
-
 ---
 
 ### GBIF (Global Biodiversity Information Facility)
@@ -133,14 +122,6 @@ GBIF provides confidence scores for species matches:
 - **94-97%** - Good match (genus-level or fuzzy)
 - **< 94%** - Rejected (too uncertain)
 
-#### Statistics
-
-- ✅ **41 species** synced successfully (77% success rate)
-- 🔗 **41 reference links** added (GBIF pages)
-- 🖼️ **47 images** from global observations
-- 📊 **Average confidence:** 98%
-- 🎯 **Best coverage:** Corals (10 images per species for some), Inverts
-
 ---
 
 ### FishBase
@@ -176,13 +157,6 @@ The FishBase rOpenSci API (`https://fishbase.ropensci.org`) has SSL certificate 
 - ✅ Is more reliable (no SSL issues)
 - ✅ Provides same data quality
 - ✅ Can be updated periodically
-
-#### Statistics
-
-- ✅ **27 species** synced successfully (75% success rate)
-- 🔗 **27 reference links** added
-- 🖼️ **~48 images** from FishBase
-- 📊 **Average:** 1.8 images per species
 
 ---
 
