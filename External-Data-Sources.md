@@ -315,9 +315,44 @@ npm run script scripts/sync-<source>-external-data.ts -- --db=/path/to/db
 
 ## Usage
 
+### The One Command
+
+Sync all species with external data AND download images to R2 in ONE step:
+
+```bash
+# Sync entire database (2,279 species) - downloads images to R2
+npm run script scripts/sync-all-species-full-database.ts -- --execute --download-images --batch-size=500
+
+# Run multiple times until output shows "Found 0 species"
+npm run script scripts/sync-all-species-full-database.ts -- --execute --download-images --batch-size=500
+```
+
+**What this does:**
+- ✅ Queries Wikipedia, GBIF, and FishBase for ALL 2,279 species
+- ✅ Stores external reference links (Wikipedia pages, GBIF pages, etc.)
+- ✅ **Downloads ALL images to Cloudflare R2** (no external URLs stored)
+- ✅ Transcodes to optimized JPEGs (800×600, 85% quality)
+- ✅ Tracks full metadata (source, attribution, license, original_url)
+- ✅ Avoids re-downloads via MD5 hash checking
+
+### Individual Sources
+
+If you need to sync specific data sources:
+
+```bash
+# Wikipedia/Wikidata only (all species types)
+npm run script scripts/sync-wikipedia-all-species.ts -- --execute --download-images --batch-size=500
+
+# GBIF only (all species types)
+npm run script scripts/sync-gbif-all-species.ts -- --execute --download-images --batch-size=500
+
+# FishBase only (fish species only)
+npm run script scripts/sync-fishbase-all-species.ts -- --execute --download-images --batch-size=500
+```
+
 ### Automated Sync (Production)
 
-**The recommended approach for production is automated syncing via cron:**
+For production environments, set up automated daily syncs:
 
 ```bash
 # On production server (one-time setup)
@@ -326,68 +361,42 @@ cd /opt/basny
 ./scripts/setup-external-data-cron.sh
 ```
 
-This installs a cron job that runs daily at 3 AM to sync all sources automatically. See [Automated Sync](#automated-sync-cron) section below for details.
-
-### Manual Sync: All Sources
-
-Use the master orchestrator for one-command syncing:
-
-```bash
-# Dry-run all sources (safe, preview only)
-npm run script scripts/sync-all-external-data.ts
-
-# Execute all sources
-npm run script scripts/sync-all-external-data.ts -- --execute
-
-# Test with limited species
-npm run script scripts/sync-all-external-data.ts -- --execute --limit=5
-```
-
-### Manual Sync: Individual Sources
-
-```bash
-# 1. Dry-run to preview (safe)
-npm run script scripts/sync-wikipedia-external-data.ts
-npm run script scripts/sync-gbif-external-data.ts
-npm run script scripts/sync-fishbase-external-data-duckdb.ts
-
-# 2. Execute if results look good
-npm run script scripts/sync-wikipedia-external-data.ts -- --execute
-npm run script scripts/sync-gbif-external-data.ts -- --execute
-npm run script scripts/sync-fishbase-external-data-duckdb.ts -- --execute
-```
+This installs a cron job that runs daily at 3 AM. See [Automated Sync](#automated-sync-cron) section below for details.
 
 ### Common Workflows
 
-#### Sync New Species
-
-When new species are added to the database:
+#### Sync All Species (Initial Setup)
 
 ```bash
-# Sync only species without any external data
-npm run script scripts/sync-wikipedia-external-data.ts -- --execute
-npm run script scripts/sync-gbif-external-data.ts -- --execute
+# Sync entire database with images - run in batches
+npm run script scripts/sync-all-species-full-database.ts -- --execute --download-images --batch-size=500
+
+# Continue until "Found 0 species"
+npm run script scripts/sync-all-species-full-database.ts -- --execute --download-images --batch-size=500
 ```
 
-#### Update Stale Data
+#### Sync Only Specific Species Type
 
-Species synced >90 days ago will automatically be re-synced.
+```bash
+# Sync all corals only
+npm run script scripts/sync-wikipedia-all-species.ts -- --execute --download-images --species-type=Coral
+
+# Sync all plants only
+npm run script scripts/sync-gbif-all-species.ts -- --execute --download-images --species-type=Plant
+```
 
 #### Test with Specific Species
 
 ```bash
-# Dry-run for species ID 61 (Poecilia reticulata)
-npm run script scripts/sync-wikipedia-external-data.ts -- --species-id=61
-
-# Execute if results look good
-npm run script scripts/sync-wikipedia-external-data.ts -- --species-id=61 --execute
+# Test with species ID 61 (Poecilia reticulata)
+npm run script scripts/sync-wikipedia-all-species.ts -- --execute --download-images --species-id=61
 ```
 
-#### Sync Only Corals
+#### Resume from Interruption
 
 ```bash
-npm run script scripts/sync-wikipedia-external-data.ts -- --species-type=Coral --execute
-npm run script scripts/sync-gbif-external-data.ts -- --species-type=Coral --execute
+# If interrupted at species ID 1234, resume from there
+npm run script scripts/sync-all-species-full-database.ts -- --execute --download-images --batch-size=500 --start-after=1234
 ```
 
 ---
@@ -843,11 +852,13 @@ npm run script scripts/sync-wikipedia-external-data.ts -- --execute --species-id
 
 ### Planned Features
 
-1. **Image Downloading**
-   - Download images to Cloudflare R2
-   - Optimize and thumbnail
-   - Add proper attribution metadata
-   - Faster loading, better control
+1. **Image Downloading** ✅ **COMPLETED (Nov 2025)**
+   - ✅ One-step sync with `--download-images` flag
+   - ✅ Automatic download to Cloudflare R2
+   - ✅ Transcoding to 800×600 JPEG (85% quality)
+   - ✅ MD5-based deduplication prevents re-downloads
+   - ✅ Full metadata tracking (source, attribution, license, original_url)
+   - ✅ Graceful error handling with fallback to external URLs
 
 2. **Admin UI Enhancements**
    - Display external links on species detail pages
